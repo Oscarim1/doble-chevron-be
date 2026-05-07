@@ -19,23 +19,28 @@ export async function getProductById(id) {
   return rows[0];
 }
 
-export async function createProduct({ name, price, points, image_url, description, precio_puntos, category, sub_category, is_active }) {
+export async function getProductByBarcode(barcode) {
+  const [rows] = await pool.query('SELECT * FROM products WHERE barcode = ? AND is_active = 1', [barcode]);
+  return rows[0];
+}
+
+export async function createProduct({ name, price, points, image_url, description, precio_puntos, category, sub_category, is_active, barcode }) {
   const id = randomUUID();
   await pool.query(
-    `INSERT INTO products (id, name, price, points, image_url, description, precio_puntos, category, sub_category, is_active)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id, name, price, points ?? 0, image_url || null, description || null, precio_puntos ?? 0, category || null, sub_category || null, is_active ?? true]
+    `INSERT INTO products (id, name, price, points, image_url, description, precio_puntos, category, sub_category, is_active, barcode)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, name, price, points ?? 0, image_url || null, description || null, precio_puntos ?? 0, category || null, sub_category || null, is_active ?? true, barcode || null]
   );
   const [rows] = await pool.query('SELECT * FROM products WHERE id = ?', [id]);
   return rows[0];
 }
 
-export async function updateProduct(id, { name, price, points, image_url, description, precio_puntos, category, sub_category, is_active }) {
+export async function updateProduct(id, { name, price, points, image_url, description, precio_puntos, category, sub_category, is_active, barcode }) {
   const [rows] = await pool.query('SELECT * FROM products WHERE id = ?', [id]);
   if (rows.length === 0) return null;
   const product = rows[0];
   await pool.query(
-    `UPDATE products SET name = ?, price = ?, points = ?, image_url = ?, description = ?, precio_puntos = ?, category = ?, sub_category = ?, is_active = ?, updated_at = NOW() WHERE id = ?`,
+    `UPDATE products SET name = ?, price = ?, points = ?, image_url = ?, description = ?, precio_puntos = ?, category = ?, sub_category = ?, is_active = ?, barcode = ?, updated_at = NOW() WHERE id = ?`,
     [
       name ?? product.name,
       price ?? product.price,
@@ -46,6 +51,7 @@ export async function updateProduct(id, { name, price, points, image_url, descri
       category ?? product.category,
       sub_category ?? product.sub_category,
       is_active ?? product.is_active,
+      barcode !== undefined ? (barcode || null) : product.barcode,
       id
     ]
   );

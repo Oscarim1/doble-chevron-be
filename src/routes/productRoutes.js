@@ -2,6 +2,7 @@ import express from 'express';
 import {
   getProducts,
   getProductById,
+  getProductByBarcode,
   createProduct,
   updateProduct,
   deleteProduct
@@ -15,6 +16,7 @@ router.use(verificarToken);
 
 // Consultas (cualquier usuario autenticado)
 router.get('/', getProducts);
+router.get('/barcode/:barcode', getProductByBarcode);
 router.get('/:id', getProductById);
 
 // Modificaciones (solo admin)
