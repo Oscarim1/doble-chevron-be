@@ -1,0 +1,522 @@
+{
+  "info": {
+    "name": "Stock API - Pedidos Churros",
+    "_postman_id": "stock-api-collection",
+    "description": "Colección para probar el sistema de control de stock por ubicaciones",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "bodegaId",
+      "value": ""
+    },
+    {
+      "key": "maquinaId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "employeeId",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "0. Auth",
+      "item": [
+        {
+          "name": "Login (obtener token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tu_email@ejemplo.com\",\n  \"password\": \"tu_password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Ubicaciones",
+      "item": [
+        {
+          "name": "Listar ubicaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.length > 0) {",
+                  "    // Guardar IDs de ubicaciones para usar después",
+                  "    jsonData.forEach(function(loc) {",
+                  "        if (loc.type === 'bodega') {",
+                  "            pm.collectionVariables.set('bodegaId', loc.id);",
+                  "        }",
+                  "        if (loc.type === 'vitrina' || loc.type === 'maquina') {",
+                  "            pm.collectionVariables.set('maquinaId', loc.id);",
+                  "        }",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "locations"]
+            }
+          }
+        },
+        {
+          "name": "Crear ubicación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Máquina Bebidas\",\n  \"type\": \"maquina\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "locations"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar ubicación",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bodega Principal Actualizada\",\n  \"is_active\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/locations/{{bodegaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "locations", "{{bodegaId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Stock",
+      "item": [
+        {
+          "name": "Ver todo el stock",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock"]
+            }
+          }
+        },
+        {
+          "name": "Stock por ubicación (Bodega)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/location/{{bodegaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "location", "{{bodegaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Stock por ubicación (Máquina)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/location/{{maquinaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "location", "{{maquinaId}}"]
+            }
+          }
+        },
+        {
+          "name": "Stock de un producto",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/product/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "product", "{{productId}}"]
+            }
+          }
+        },
+        {
+          "name": "Resumen general de stock",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Configurar cantidad mínima",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"location_id\": \"{{maquinaId}}\",\n  \"min_quantity\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/min-quantity",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "min-quantity"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Movimientos",
+      "item": [
+        {
+          "name": "① Compra proveedor (entrada a bodega)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"location_id\": \"{{bodegaId}}\",\n  \"quantity\": 24,\n  \"notes\": \"Compra semanal proveedor X\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements/purchase",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements", "purchase"]
+            }
+          }
+        },
+        {
+          "name": "② Reposición (bodega → máquina)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"from_location_id\": \"{{bodegaId}}\",\n  \"to_location_id\": \"{{maquinaId}}\",\n  \"quantity\": 12,\n  \"notes\": \"Reposición matutina\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements/restock",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements", "restock"]
+            }
+          }
+        },
+        {
+          "name": "③ Venta (salida de máquina)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"location_id\": \"{{maquinaId}}\",\n  \"quantity\": 1,\n  \"notes\": \"Venta mostrador\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements/sale",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements", "sale"]
+            }
+          }
+        },
+        {
+          "name": "④ Consumo empleado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"location_id\": \"{{maquinaId}}\",\n  \"quantity\": 1,\n  \"employee_id\": \"{{employeeId}}\",\n  \"notes\": \"Turno mañana\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements/employee",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements", "employee"]
+            }
+          }
+        },
+        {
+          "name": "⑤ Ajuste manual (+/-)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"location_id\": \"{{bodegaId}}\",\n  \"quantity\": -2,\n  \"notes\": \"Ajuste por conteo físico - faltaban 2 unidades\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements/adjustment",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements", "adjustment"]
+            }
+          }
+        },
+        {
+          "name": "⑥ Merma (producto dañado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"location_id\": \"{{maquinaId}}\",\n  \"quantity\": 1,\n  \"notes\": \"Botella rota\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements/waste",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements", "waste"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reportes",
+      "item": [
+        {
+          "name": "Historial de movimientos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements?limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Movimientos por tipo",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements?type=consumo_empleado&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "consumo_empleado"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Movimientos por fecha",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements?start_date=2026-02-01&end_date=2026-02-28",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2026-02-01"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-02-28"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Movimientos por producto",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements?product_id={{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements"],
+              "query": [
+                {
+                  "key": "product_id",
+                  "value": "{{productId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resumen de movimientos por período",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/movements/summary?start_date=2026-02-01&end_date=2026-02-28",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "movements", "summary"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2026-02-01"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-02-28"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reporte consumo empleados",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/reports/employee-consumption?start_date=2026-02-01&end_date=2026-02-28",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "reports", "employee-consumption"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2026-02-01"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-02-28"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Historial de un producto",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stock/product/{{productId}}/history?start_date=2026-02-01&end_date=2026-02-28",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "product", "{{productId}}", "history"],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2026-02-01"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-02-28"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
