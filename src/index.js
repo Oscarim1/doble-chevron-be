@@ -13,6 +13,7 @@ import asistenciaRoutes from './routes/asistenciaRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import stockRoutes from './routes/stockRoutes.js';
+import categoryRoutes from './routes/categoryRoutes.js';
 import setupSwagger from './config/swagger.js';
 import dotenv from 'dotenv';
 
@@ -38,6 +39,7 @@ app.use('/api/asistencias', asistenciaRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/stock', stockRoutes);
+app.use('/api/categories', categoryRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

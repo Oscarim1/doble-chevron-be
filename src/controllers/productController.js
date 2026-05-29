@@ -15,7 +15,8 @@ export const getProductByBarcode = async (req, res) => {
 export const getProducts = async (req, res) => {
   try {
     const includeInactive = req.query.includeInactive === 'true';
-    const products = await productService.getAllProducts({ includeInactive });
+    const categoryId = req.query.categoryId || undefined;
+    const products = await productService.getAllProducts({ includeInactive, categoryId });
     res.json(products);
   } catch (err) {
     console.error(err);
@@ -36,13 +37,16 @@ export const getProductById = async (req, res) => {
 };
 
 export const createProduct = async (req, res) => {
-  const { name, price, points, image_url, description, precio_puntos, category, sub_category, is_active, barcode } = req.body;
+  const { name, price, points, image_url, description, precio_puntos, category, sub_category, category_id, is_active, barcode } = req.body;
   if (!name || price == null)
     return res.status(400).json({ message: 'name and price are required' });
   try {
-    const product = await productService.createProduct({ name, price, points, image_url, description, precio_puntos, category, sub_category, is_active, barcode });
+    const product = await productService.createProduct({ name, price, points, image_url, description, precio_puntos, category, sub_category, category_id, is_active, barcode });
     res.status(201).json(product);
   } catch (err) {
+    if (err.code === 'ER_NO_REFERENCED_ROW_2') {
+      return res.status(400).json({ message: 'category_id does not exist' });
+    }
     console.error(err);
     res.status(500).json({ message: 'Server error' });
   }
@@ -50,12 +54,15 @@ export const createProduct = async (req, res) => {
 
 export const updateProduct = async (req, res) => {
   const { id } = req.params;
-  const { name, price, points, image_url, description, precio_puntos, category, sub_category, is_active, barcode } = req.body;
+  const { name, price, points, image_url, description, precio_puntos, category, sub_category, category_id, is_active, barcode } = req.body;
   try {
-    const updated = await productService.updateProduct(id, { name, price, points, image_url, description, precio_puntos, category, sub_category, is_active, barcode });
+    const updated = await productService.updateProduct(id, { name, price, points, image_url, description, precio_puntos, category, sub_category, category_id, is_active, barcode });
     if (!updated) return res.status(404).json({ message: 'Product not found' });
     res.json(updated);
   } catch (err) {
+    if (err.code === 'ER_NO_REFERENCED_ROW_2') {
+      return res.status(400).json({ message: 'category_id does not exist' });
+    }
     console.error(err);
     res.status(500).json({ message: 'Server error' });
   }
