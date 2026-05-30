@@ -3,23 +3,25 @@ import { randomUUID } from 'crypto';
 
 const PRODUCT_SELECT = `
   SELECT p.*,
-         c.id   AS cat_id,
-         c.name AS cat_name,
-         c.slug AS cat_slug,
-         cp.id   AS cat_parent_id,
-         cp.name AS cat_parent_name
+         c.id            AS cat_id,
+         c.name          AS cat_name,
+         c.slug          AS cat_slug,
+         c.location_type AS cat_location_type,
+         cp.id           AS cat_parent_id,
+         cp.name         AS cat_parent_name
   FROM products p
   LEFT JOIN categories c  ON c.id  = p.category_id
   LEFT JOIN categories cp ON cp.id = c.parent_id
 `;
 
-export async function getAllProducts({ includeInactive = false, categoryId } = {}) {
+export async function getAllProducts({ includeInactive = false, categoryId, locationType } = {}) {
   let query = PRODUCT_SELECT;
   const params = [];
   const conditions = [];
 
   if (!includeInactive) conditions.push('p.is_active = 1');
   if (categoryId) { conditions.push('p.category_id = ?'); params.push(categoryId); }
+  if (locationType) { conditions.push('c.location_type = ?'); params.push(locationType); }
 
   if (conditions.length) query += ' WHERE ' + conditions.join(' AND ');
   query += ' ORDER BY p.price ASC';
@@ -39,9 +41,9 @@ export async function getProductByBarcode(barcode) {
 }
 
 function formatProduct(row) {
-  const { cat_id, cat_name, cat_slug, cat_parent_id, cat_parent_name, ...product } = row;
+  const { cat_id, cat_name, cat_slug, cat_location_type, cat_parent_id, cat_parent_name, ...product } = row;
   product.category_info = cat_id
-    ? { id: cat_id, name: cat_name, slug: cat_slug, parent_id: cat_parent_id, parent_name: cat_parent_name }
+    ? { id: cat_id, name: cat_name, slug: cat_slug, location_type: cat_location_type, parent_id: cat_parent_id, parent_name: cat_parent_name }
     : null;
   return product;
 }

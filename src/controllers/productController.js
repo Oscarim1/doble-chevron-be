@@ -16,7 +16,8 @@ export const getProducts = async (req, res) => {
   try {
     const includeInactive = req.query.includeInactive === 'true';
     const categoryId = req.query.categoryId || undefined;
-    const products = await productService.getAllProducts({ includeInactive, categoryId });
+    const locationType = req.query.locationType || undefined;
+    const products = await productService.getAllProducts({ includeInactive, categoryId, locationType });
     res.json(products);
   } catch (err) {
     console.error(err);
