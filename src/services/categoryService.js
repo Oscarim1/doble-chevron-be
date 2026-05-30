@@ -12,7 +12,7 @@ function buildSlug(name) {
     .trim('-');
 }
 
-export async function getAllCategories({ includeInactive = false, parentId = undefined } = {}) {
+export async function getAllCategories({ includeInactive = false, parentId = undefined, locationType = undefined } = {}) {
   let query = `
     SELECT c.*,
            p.name AS parent_name
@@ -29,6 +29,11 @@ export async function getAllCategories({ includeInactive = false, parentId = und
   } else if (parentId) {
     conditions.push('c.parent_id = ?');
     params.push(parentId);
+  }
+
+  if (locationType) {
+    conditions.push('c.location_type = ?');
+    params.push(locationType);
   }
 
   if (conditions.length) query += ' WHERE ' + conditions.join(' AND ');
@@ -49,20 +54,20 @@ export async function getCategoryById(id) {
   return rows[0] || null;
 }
 
-export async function createCategory({ name, description, parent_id, is_active }) {
+export async function createCategory({ name, description, parent_id, is_active, location_type }) {
   const id = randomUUID();
   const slug = buildSlug(name);
 
   await pool.query(
-    `INSERT INTO categories (id, name, slug, description, parent_id, is_active)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [id, name, slug, description || null, parent_id || null, is_active ?? 1]
+    `INSERT INTO categories (id, name, slug, description, parent_id, location_type, is_active)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [id, name, slug, description || null, parent_id || null, location_type || 'tienda', is_active ?? 1]
   );
 
   return getCategoryById(id);
 }
 
-export async function updateCategory(id, { name, description, parent_id, is_active }) {
+export async function updateCategory(id, { name, description, parent_id, is_active, location_type }) {
   const existing = await getCategoryById(id);
   if (!existing) return null;
 
@@ -71,13 +76,14 @@ export async function updateCategory(id, { name, description, parent_id, is_acti
 
   await pool.query(
     `UPDATE categories
-     SET name = ?, slug = ?, description = ?, parent_id = ?, is_active = ?, updated_at = NOW()
+     SET name = ?, slug = ?, description = ?, parent_id = ?, location_type = ?, is_active = ?, updated_at = NOW()
      WHERE id = ?`,
     [
       newName,
       newSlug,
       description !== undefined ? (description || null) : existing.description,
       parent_id !== undefined ? (parent_id || null) : existing.parent_id,
+      location_type ?? existing.location_type,
       is_active ?? existing.is_active,
       id
     ]
