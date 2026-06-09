@@ -5,11 +5,12 @@ import {
   refreshToken,
   logout
 } from '../controllers/authController.js';
+import { verificarToken, soloAdmin } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
 
 router.post('/login', login);
-router.post('/register', register);
+router.post('/register', verificarToken, soloAdmin, register);
 router.post('/refresh', refreshToken);
 router.post('/logout', logout);
 
