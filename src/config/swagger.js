@@ -1,5 +1,6 @@
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
+import jwt from 'jsonwebtoken';
 
 const swaggerOptions = {
   definition: {
@@ -32,5 +33,14 @@ const swaggerOptions = {
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
 
 export default function setupSwagger(app) {
-  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  app.use('/api/docs', (req, res, next) => {
+    const auth = req.headers['authorization'];
+    if (!auth) return res.status(401).json({ message: 'Token requerido' });
+    try {
+      jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET);
+      next();
+    } catch {
+      res.status(403).json({ message: 'Token inválido o expirado' });
+    }
+  }, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 }

@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/authRoutes.js';
 import authLogRoutes from './routes/authLogRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -24,7 +25,21 @@ const app = express();
 setupSwagger(app);
 
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+  origin: 'https://doblechevron.cl',
+  credentials: true,
+}));
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { message: 'Demasiados intentos. Intenta de nuevo en 15 minutos.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
+app.use('/api/auth/refresh', authLimiter);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/auth-logs', authLogRoutes);
